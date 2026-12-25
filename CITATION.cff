@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use these materials, please cite them as below."
+type: software
+title: "Проєктування програмно-апаратних засобів радіотехнічних систем (Hardware and Software Design for Radio Systems: STM32 programming)"
+abstract: "15 interactive lectures and 5 lab works on STM32 programming in C, in Jupyter notebooks, in Ukrainian. The firmware is compiled with GCC and runs in an emulator of the STM32G431. Topics: Cortex-M4, C for microcontrollers, compilation and linking, debugging, GPIO, interrupts, timers, UART, SPI, I2C, ADC, DAC, DMA, signal processing, firmware architecture, AI-assisted development."
+authors:
+  - family-names: Pakhaliuk
+    given-names: Bohdan
+    orcid: "https://orcid.org/0000-0002-2303-5084"
+    affiliation: "Chernihiv Polytechnic National University"
+license: CC-BY-4.0
+repository-code: "https://github.com/vim4all/Lectures_STM32_programming"
+keywords:
+  - "STM32"
+  - "embedded systems"
+  - "microcontrollers"
+  - "Cortex-M4"
+  - "firmware"
+  - "C"
+  - "emulator"
+  - "Jupyter"
+  - "Ukrainian"
