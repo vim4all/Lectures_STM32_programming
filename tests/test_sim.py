@@ -127,7 +127,7 @@ def adc_poll():
 
 
 def adc_tim_dma_dac():
-    """TIM6 TRGO → ЦАП (DMA, синус) → перемичка всередині PA4 → АЦП2? (канал 17) — тут АЦП1 вимірює PA0 за тим самим TRGO."""
+    """TIM6 TRGO → ЦАП (DMA, синус); АЦП1 вимірює PA0 за тим самим TRGO."""
     src = R + '''uint16_t buf[64], sinus[32]; volatile uint32_t half, full; void DMA1_Channel1_IRQHandler(void){ if(DMA1->ISR & DMA_ISR_HTIF1) half++; if(DMA1->ISR & DMA_ISR_TCIF1) full++; DMA1->IFCR=0xF; }
     #include <math.h>
     int main(void){ for(int i=0;i<32;i++) sinus[i]=(uint16_t)(2048+1000*sinf(6.2831853f*i/32)); RCC->AHB1ENR|=5; RCC->AHB2ENR|=1|RCC_AHB2ENR_ADC12EN|RCC_AHB2ENR_DAC1EN; RCC->APB1ENR1|=RCC_APB1ENR1_TIM6EN; (void)RCC->APB1ENR1;

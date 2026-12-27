@@ -158,7 +158,8 @@ class NB:
 
     def concepts(self, rows):
         r = '\n'.join(f'| **{a}** | {b} |' for a, b in rows)
-        return f'''### 📖 Ключові поняття
+        return f'''
+### 📖 Ключові поняття
 
 | Поняття | Визначення |
 |---------|-----------|
@@ -177,7 +178,9 @@ class NB:
         head, bg, bd = styles[kind]
         if title_:
             head = f'{head}: {title_}'
-        return f'''---
+        return f'''
+---
+
 ### {head}
 
 <div style="background-color: {bg}; padding: 16px 18px; border-radius: 10px; border-left: 4px solid {bd}; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
@@ -190,7 +193,7 @@ class NB:
     def questions(self, title_, qa):
         # усередині <summary> Markdown не діє, тому `код` перетворюємо на <code>
         code_html = lambda s: re.sub(r'`([^`]+)`', lambda m: '<code>' + html.escape(m.group(1), quote=False) + '</code>', s)
-        out = [f'---\n### ✅ Питання для самоперевірки: {title_}\n']
+        out = [f'\n---\n\n### ✅ Питання для самоперевірки: {title_}\n']
         for i, (q, a) in enumerate(qa, 1):
             out.append(f'''<details style="margin: 10px 0; padding: 10px 14px; background: #ecfdf5; border-radius: 8px; border-left: 3px solid #0d9488;">
 <summary style="cursor: pointer; font-weight: 600; color: #0f766e;"><b>Питання {i}.</b> {code_html(q)}</summary>
@@ -202,7 +205,7 @@ class NB:
         self.md('\n'.join(out))
 
     def problems(self, title_, items):
-        out = [f'---\n### 📝 Задачі для самостійного розв\'язання: {title_}\n']
+        out = [f'\n---\n\n### 📝 Задачі для самостійного розв\'язання: {title_}\n']
         for i, (task, sol) in enumerate(items, 1):
             out.append(f'''
 <div style="background-color: #fff1f2; padding: 12px 18px; border-radius: 10px; border-left: 4px solid #e11d48; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin: 10px 0;">
