@@ -495,7 +495,7 @@ int main(void)
 n.code(r'''
 msg = 'FREQ 433920000\r'
 mcu = Board(fw['ore']); mcu.uart_send(msg, t=3e-3); mcu.run(ms=12)
-print('Надіслано:', repr(msg), f'({len(msg)} байтів за {len(msg)*10/115200*1e3:.2f} мс)')
+print('Надіслано:', repr(msg), f'({len(msg)} {noun(len(msg), "байт")} за {len(msg)*10/115200*1e3:.2f} мс)')
 print('Прийнято: ', repr(bytes(mcu.var('text')[:mcu.var('count')]).decode()), ' випадків ORE:', mcu.var('overruns'))
 ''', hidden=False)
 n.md(r'''
@@ -577,7 +577,7 @@ mcu = Board(fw['ring']); mcu.uart_send(msg, t=3e-3); mcu.run(ms=12)
 got = bytes(mcu.var('text')[:mcu.var('count')]).decode()
 print('Прийнято: ', repr(got), ' ORE:', mcu.var('overruns'), ' втрачено:', mcu.var('rx_lost'), '→', 'усе на місці' if got == msg else 'ПОМИЛКА')
 isr = [b - a for a, b, nm, _ in mcu.exceptions if nm == 'USART2' and b]
-print(f'Обробник викликано {len(isr)} разів, у середньому {np.mean(isr)*170e6:.0f} тактів ({np.mean(isr)*1e6:.2f} мкс) проти 86,8 мкс між байтами')
+print(f'Обробник викликано {len(isr)} {noun(len(isr), "раз")}, у середньому {np.mean(isr)*170e6:.0f} {noun(np.mean(isr)*170e6, "такт")} ({np.mean(isr)*1e6:.2f} мкс) проти 86,8 мкс між байтами')
 ''', hidden=False)
 n.md(n.box('mistake', 'нескінченне переривання через ORE', r'''
 Біт `RXNEIE` дозволяє переривання **і від RXNE, і від ORE**. Читання `RDR` знімає лише RXNE. Якщо обробник не скидає ORE записом `ORECF` у регістр `ICR`, запит лишається активним: обробник викликається знову й знову, а головний цикл стоїть. Зовні це виглядає як «зависання після швидкого введення тексту». HAL цей прапорець скидає, але в режимі `HAL_UART_Receive_IT()` вважає ORE критичною помилкою: припиняє приймання й викликає `HAL_UART_ErrorCallback()`. Якщо в ньому не запустити приймання заново, МК «оглухне».
@@ -757,7 +757,7 @@ print('  обидва рядки дійшли однаковими:', len(set(mc
 one = '#include "course.h"\n#include <stdio.h>\nint main(void){ HAL_Init(); clock_170mhz(); console_init(115200); X; while (1) __WFI(); }'
 a = build(one.replace('X', '(void)0'), hal=True).size()['flash']; b = build(one.replace('X', 'printf("%d", 5)'), hal=True).size()['flash']
 c = build(one.replace('X', 'printf("%f", 5.0)'), hal=True, link='-u _printf_float').size()['flash']
-print(f'Обсяг Flash: без printf {a} байтів, з printf("%d") +{b - a}, з підтримкою %f ще +{c - b}')
+print(f'Обсяг Flash: без printf {a} {noun(a, "байт")}, з printf("%d") +{b - a}, з підтримкою %f ще +{c - b}')
 ''', hidden=False)
 n.md(r'''
 Майже весь час `printf()` витрачає на очікування лінії. Буфер передавання скорочує виклик із 2520 до 67 мкс: саме форматування займає 11,5 мкс, а решту — посимвольне складання рядка в буфер, близько 2 мкс на символ. Лінія тим часом працює у фоні. Якщо рядків більше, ніж лінія встигає передати, буфер переповниться, і очікування повернеться: швидкість лінії обійти не можна.

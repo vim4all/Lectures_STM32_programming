@@ -182,7 +182,7 @@ sh(['arm-none-eabi-ar', 'rcs', 'libdsp.a', 'fir.o', 'fft.o'], cwd=d)        # а
 common = [f'{FW}/startup_stm32g431xx.s', f'{FW}/Core/Src/system_stm32g4xx.c', f'{FW}/course/syscalls.c', f'-T{FW}/STM32G431XX_FLASH.ld', '-Wl,-Map=a.map']
 for name, spec in (('newlib', []), ('newlib-nano', ['--specs=nano.specs'])):
     sh([*GCC, 'main.c', *common, '-L.', '-ldsp', *spec, '-o', 'a.elf'], cwd=d); s = sh(['arm-none-eabi-size', 'a.elf'], cwd=d).split()
-    print(f'{name:<12} text = {s[6]:>6} байтів, data = {s[7]:>5}')
+    print(f'{name:<12} text = {s[6]:>6} {noun(s[6], "байт")}, data = {s[7]:>5}')
 members = [x for x in ('fir.o', 'fft.o') if f'libdsp.a({x})' in open(d + '/a.map').read()]
 print('з архіву libdsp.a у прошивку потрапили:', ', '.join(members))
 try: sh([*GCC, '-L.', '-ldsp', 'main.c', *common, '--specs=nano.specs', '-o', 'a.elf'], cwd=d)
@@ -322,7 +322,7 @@ $$\text{Flash} = \text{text} + \text{data}, \qquad \text{ОЗП} = \text{data} +
 ''')
 n.code(r'''
 s = fw['place'].size(); print('  '.join(f'{k} = {s[k]}' for k in ('text', 'data', 'bss')), '  (bss — без запасу на стек і купу)')
-print(f"Flash = {s['text']} + {s['data']} = {s['flash']} байтів,   ОЗП = {s['data']} + {s['bss']} = {s['ram']} байтів + стек і купа")
+print(f"Flash = {s['text']} + {s['data']} = {s['flash']} {noun(s['flash'], 'байт')},   ОЗП = {s['data']} + {s['bss']} = {s['ram']} {noun(s['ram'], 'байт')} + стек і купа")
 memory_map(fw['place'], 'Прошивка place'); plt.show()
 ''')
 n.md(r'''
@@ -338,7 +338,7 @@ n.md(r'''
 n.code(r'''
 txt = fw['place'].map(); i = txt.index('\n.data '); print(txt[i + 1:txt.index('*(.RamFunc)', i)].rstrip()); print('  …')
 gc, no = build(src['place']), build(src['place'], link='-Wl,--no-gc-sections')
-print(f"\nFlash з --gc-sections: {gc.size()['flash']} байтів; без нього: {no.size()['flash']} байтів")
+print(f"\nFlash з --gc-sections: {gc.size()['flash']} {noun(gc.size()['flash'], 'байт')}; без нього: {no.size()['flash']} {noun(no.size()['flash'], 'байт')}")
 top = sorted(((z, nm) for nm, (a, z) in no.symbols.items() if z), reverse=True)
 print('викинуто, бо ніхто не викликає:', ', '.join([f'{nm} ({z} Б)' for z, nm in top if nm not in gc.symbols and no.kind[nm] == 'FUNC'][:7]), '…')
 ''')
@@ -355,7 +355,7 @@ def const_demo(N=1024, kind='… = {…}'):
     s = f'#include "stm32g4xx.h"\n{q}int16_t wave[{N}] {init};\nvolatile int32_t out;\nint main(void)\n{{\n    uint32_t i = 0;\n    while (1) {{ {"" if q else f"wave[(i + 1) % {N}u]++; "}out = wave[i++ % {N}u]; }}\n}}\n'
     try: f = build(s)
     except BuildError as e: print(s.splitlines()[1], '\n'); print(clean(str(e))); return
-    z = f.size(); print(s.splitlines()[1], f"   →  Flash {z['flash']} байтів, ОЗП {z['ram']} байтів"); memory_map(f); plt.show()
+    z = f.size(); print(s.splitlines()[1], f"   →  Flash {z['flash']} {noun(z['flash'], 'байт')}, ОЗП {z['ram']} {noun(z['ram'], 'байт')}"); memory_map(f); plt.show()
 interact(const_demo, N=widgets.SelectionSlider(options=[256, 1024, 4096, 8192, 16384], value=1024, description='відліків', continuous_update=False),
          kind=widgets.ToggleButtons(options=['const … = {…}', '… = {…}', 'без значень'], value='… = {…}', description='оголошення'));
 ''')
@@ -394,7 +394,7 @@ print(f'{"адреса":<12}{"вміст":<13}{"що це"}')
 for i in range(16):
     v = struct.unpack_from('<I', image, 4*i)[0]
     print(f'0x{0x08000000 + 4*i:08X}  0x{v:08X}   ' + ('початкове значення SP (_estack)' if i == 0 else 'зарезервовано' if v == 0 else f'{exc_name(i)} → {fw["place"].where(v & ~1).split("+0x0")[0]}'))
-print(f'… далі вектори переривань периферії; усього таблиця займає {fw["place"].sections[0][2]} байтів\n')
+print(f'… далі вектори переривань периферії; усього таблиця займає {fw["place"].sections[0][2]} {noun(fw["place"].sections[0][2], "байт")}\n')
 st = open(f'{FW}/startup_stm32g431xx.s', encoding='utf-8').read(); i = st.index('\nReset_Handler:'); print('\n'.join(l.expandtabs(4) for l in st[i + 1:st.index('.size', i)].splitlines() if l.strip()))
 ''')
 n.md(r'''
@@ -473,7 +473,7 @@ def t_main(N):
     g = build('#include "stm32g4xx.h"\nuint32_t big[WORDS]; volatile uint32_t r; int main(void) { r = big[r & 3]; while (1) { __WFI(); } }\n', defs=[f'WORDS={N}']); b = Board(g); hit = []
     b.uc.hook_add(UC_HOOK_CODE, lambda *a: hit.append(b.cycles), None, g.symbols['main'][0] & ~1, g.symbols['main'][0] & ~1); b.run(ms=5); return hit[0]
 c1, c2, c3 = t_main(256), t_main(4096), t_main(2048); k2 = (c2 - c1)/(4096 - 256); pred = c1 + k2*(2048 - 256)
-print(f'\nОбнулення: {k2:.1f} такту на слово. Прогноз для 2048 слів: {pred:.0f} тактів, виміряно {c3}, відхилення {pred/c3 - 1:+.2%}')
+print(f'\nОбнулення: {k2:.1f} такту на слово. Прогноз для 2048 слів: {pred:.0f} {noun(pred, "такт")}, виміряно {c3}, відхилення {pred/c3 - 1:+.2%}')
 print(f'Масив 16 КБ відкладає main() на {c2/16e6*1e3:.2f} мс (ядро ще працює від HSI 16 МГц)')
 ''')
 n.md(r'''
@@ -614,9 +614,9 @@ n.code(r'''
 pf = fw['paint']; su = {l.split('\t')[0].split(':')[-1]: int(l.split('\t')[1]) for l in open(pf.dir + '/' + next(x for x in os.listdir(pf.dir) if x.endswith('.su')))}
 m = Board(pf); low = [0x20008000]
 m.uc.hook_add(UC_HOOK_CODE, lambda uc, a, s, _: low.__setitem__(0, min(low[0], uc.reg_read(A.UC_ARM_REG_SP))), None, 0x08000000, 0x0801FFFF); m.run(ms=10)
-print('Статична оцінка (файл .su):'); [print(f'   {k:<10}{su[k]:>5} байтів') for k in ('main', 'receive', 'spectrum')]
+print('Статична оцінка (файл .su):'); [print(f'   {k:<10}{su[k]:>5} {noun(su[k], "байт")}') for k in ('main', 'receive', 'spectrum')]
 est = sum(su[k] for k in ('main', 'receive', 'spectrum')); true = 0x20008000 - low[0]
-print(f'   ланцюжок main → receive → spectrum: {est} байтів\nЗаповнення показало: {m.var("used")} байтів\nНайменше значення SP в емуляторі: {true} байтів від вершини; відхилення оцінки {est/true - 1:+.1%}')
+print(f'   ланцюжок main → receive → spectrum: {est} {noun(est, "байт")}\nЗаповнення показало: {m.var("used")} {noun(m.var("used"), "байт")}\nНайменше значення SP в емуляторі: {true} {noun(true, "байт")} від вершини; відхилення оцінки {est/true - 1:+.1%}')
 ''')
 n.md(r'''
 Усі способи дають близькі числа. Заповнення може показати трохи менше, якщо місце зарезервовано, але до його краю програма нічого не записала. На практиці до виміряного значення додають запас і обов'язково вимірюють **після** того, як програма пройшла найважчі режими з усіма перериваннями.
@@ -650,7 +650,7 @@ int main(void)
 }
 ''', '-Os -DDEPTH=10')
 n.code(r'''
-s = fw['overflow'].size(); print(f'ОЗП зайнято: {s["ram"]} байтів, на стек лишається {32768 - s["ram"]} байтів\n')
+s = fw['overflow'].size(); print(f'ОЗП зайнято: {s["ram"]} {noun(s["ram"], "байт")}, на стек лишається {32768 - s["ram"]} {noun(32768 - s["ram"], "байт")}\n')
 D, bad_ = [10, 20, 30, 40, 45, 50, 60, 70], []
 for d_ in D:
     m = Board(build(src['overflow'], defs=[f'DEPTH={d_}'])).run(ms=30); bad_.append(7400 - m.var('intact'))
@@ -725,7 +725,7 @@ n.md(r'''
 ''')
 n.code(r'''
 hexf = fw['place']; b, h = hexf.bin(), hexf.hex()
-print(f"ELF: {os.path.getsize(hexf.elf):>7} байтів\nBIN: {len(b):>7} байтів  (text + data = {hexf.size()['flash']})\nHEX: {len(h):>7} символів, {len(h.splitlines())} рядків\n")
+print(f"ELF: {os.path.getsize(hexf.elf):>7} {noun(os.path.getsize(hexf.elf), 'байт')}\nBIN: {len(b):>7} {noun(len(b), 'байт')}  (text + data = {hexf.size()['flash']})\nHEX: {len(h):>7} {noun(len(h), 'символ')}, {len(h.splitlines())} {noun(len(h.splitlines()), 'рядок')}\n")
 print('початок BIN:', b[:16].hex(' ')); print('початок і кінець HEX:'); print(*h.splitlines()[:3], '…', *h.splitlines()[-2:], sep='\n')
 ''')
 n.md(r'''
@@ -838,14 +838,14 @@ int main(void)
     while (1) { __WFI(); }
 }
 """
-g = build(src['config'], ld=ld_cfg); print(*[f'{nm:<9} 0x{a:08X}  {z} байтів' for nm, a, z, _ in g.sections if nm in ('.text', '.config', '.data')], sep='\n')
+g = build(src['config'], ld=ld_cfg); print(*[f'{nm:<9} 0x{a:08X}  {z} {noun(z, "байт")}' for nm, a, z, _ in g.sections if nm in ('.text', '.config', '.data')], sep='\n')
 print(f'config за адресою 0x{g.symbols["config"][0]:08X}, to_mv() за адресою 0x{g.symbols["to_mv"][0] & ~1:08X}\n')
 def show(m, name): print(f'{name}: серійний номер {m.var("serial"):>4}, код 2048 → {m.var("mv")} мВ, to_mv() виконувалася з адреси 0x{m.var("ran_at"):08X}')
 show(Board(g).run(us=200), 'прилад 1')
 # «виробництво»: ту саму прошивку записано в інший прилад, змінено лише сторінку налаштувань
 g.segments = [(a, struct.pack('<IIf', 0xC0F16A11, 2025, 3.268)) if a == 0x0801F800 else (a, d) for a, d in g.segments]
 show(Board(g).run(us=200), 'прилад 2'); print('перевірка: 2048·3300/4096 =', 2048*3300//4096, 'мВ;  2048·3268/4096 =', 2048*3268//4096, 'мВ')
-print(f'\nBIN тепер {len(g.bin())} байтів, хоча коду й даних лише {g.size()["flash"]}; HEX — {len(g.hex())} символів')
+print(f'\nBIN тепер {len(g.bin())} {noun(len(g.bin()), "байт")}, хоча коду й даних лише {g.size()["flash"]}; HEX — {len(g.hex())} {noun(len(g.hex()), "символ")}')
 ''', hidden=False)
 n.md(r'''
 Три деталі цього прикладу варті уваги:

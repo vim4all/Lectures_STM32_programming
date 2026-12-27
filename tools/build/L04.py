@@ -277,7 +277,7 @@ n.md(r'''
 n.code(r'''
 pp = cc(src['beacon'], 'pp').splitlines()
 own = next(i for i, l in enumerate(pp) if 'code_r[]' in l)
-print(f'main.c: {len(src["beacon"].splitlines())} рядків  →  після препроцесора: {len(pp)} непорожніх рядків, з них з main.c лише останні {len(pp) - own}\n')
+print(f'main.c: {len(src["beacon"].splitlines())} {noun(len(src["beacon"].splitlines()), "рядок")}  →  після препроцесора: {len(pp)} непорожніх рядків, з них з main.c лише останні {len(pp) - own}\n')
 import textwrap
 for l in pp[own:]:                                  # лише наш код, довгі рядки перенесено
     for part in textwrap.wrap(l, 118, subsequent_indent=' '*12, drop_whitespace=False) or ['']: print(part)
@@ -706,9 +706,9 @@ n.md(r'''
 ''')
 n.code(r'''
 Nmax = 170e6/48e3
-print(f'Бюджет: 170 МГц / 48 кГц = {Nmax:.0f} тактів на відлік')
+print(f'Бюджет: 170 МГц / 48 кГц = {Nmax:.0f} {noun(Nmax, "такт")} на відлік')
 for o in ('-O0', '-Os', '-O2'):
-    c = bench[o]['cyc'][0]; print(f'{o}: згортка {c} тактів → завантаження {c/Nmax:.0%}, найбільша частота дискретизації лише з цим фільтром {170e6/c/1e3:.0f} кГц')
+    c = bench[o]['cyc'][0]; print(f'{o}: згортка {c} {noun(c, "такт")} → завантаження {c/Nmax:.0%}, найбільша частота дискретизації лише з цим фільтром {170e6/c/1e3:.0f} кГц')
 ''', hidden=False)
 n.md(r'''
 ### 🔬 Функція на різних рівнях <a class="anchor" id="demo-levels"></a>
@@ -718,7 +718,7 @@ n.md(r'''
 n.code(r'''
 def level_demo(func='digits', opt='-O2'):
     r = bench[opt]; k = FN.index(func)
-    print(f'{func} ({UA[k]}), {opt}: {r["size"][k]} байтів, {r["cyc"][k]} тактів ({r["cyc"][k]/bench["-O0"]["cyc"][k]:.0%} від -O0)\n'); print(r['fw'].disasm(func).strip())
+    print(f'{func} ({UA[k]}), {opt}: {r["size"][k]} {noun(r["size"][k], "байт")}, {r["cyc"][k]} {noun(r["cyc"][k], "такт")} ({r["cyc"][k]/bench["-O0"]["cyc"][k]:.0%} від -O0)\n'); print(r['fw'].disasm(func).strip())
 interact(level_demo, func=widgets.Dropdown(options=FN, value='digits', description='функція'), opt=widgets.ToggleButtons(options=LEVELS, value='-O2', description='рівень'));
 ''')
 n.md(n.box('mistake', 'виміряли не те: функція «за три такти»', r'''
@@ -758,7 +758,7 @@ int main(void)
 n.code(r'''
 mcu = Board(fw['inl']).run(us=20); r, f_ = mcu.edges('PA5'), mcu.edges('PA5', False)
 scope(mcu, ['PA5'], t0=r[0] - .5e-6, t1=f_[-1] + .5e-6, title='Вбудовані функції (ліворуч) і справжні виклики (праворуч)'); plt.show()
-for nm, a, b in zip(('static inline', 'з викликом'), r, f_): print(f'{nm:<14} імпульс {(b - a)*1e9:5.0f} нс = {(b - a)*16e6:.0f} тактів при 16 МГц')
+for nm, a, b in zip(('static inline', 'з викликом'), r, f_): print(f'{nm:<14} імпульс {(b - a)*1e9:5.0f} нс = {(b - a)*16e6:.0f} {noun((b - a)*16e6, "такт")} при 16 МГц')
 print(); print(fw['inl'].disasm('main'))
 ''')
 n.md(r'''
@@ -798,7 +798,7 @@ for ax, (o, v) in zip(axs, [('-O0', ''), ('-Os', ''), ('-O0', 'volatile'), ('-Os
     fast = rows[-1][2] > 1e5
     scope(m, ['PA5'], t0=1e-3, t1=1.01e-3 if fast else 3e-3, ax=ax, title=f'{o}, {"volatile" if v else "звичайна змінна"}: {rows[-1][2]/1e3:.2f} кГц' + ('   (масштаб часу інший!)' if fast else ''))
 plt.tight_layout(); plt.show()
-print(f'Без volatile частота зросла у {rows[1][2]/rows[0][2]:.0f} разів. Функція main після -Os:'); print('\n'.join(fw['delay'].disasm('main').splitlines()[-9:]))
+print(f'Без volatile частота зросла у {rows[1][2]/rows[0][2]:.0f} {noun(rows[1][2]/rows[0][2], "раз")}. Функція main після -Os:'); print('\n'.join(fw['delay'].disasm('main').splitlines()[-9:]))
 ''')
 n.md(r'''
 Без `volatile` на рівні `-Os` циклу немає взагалі: його результат нікому не потрібен, отже, це мертвий код. Компілятор не помилився. Мова C не знає поняття «час», і програма, яка «нічого не робить повільно», для неї рівноцінна тій, що нічого не робить швидко.
@@ -833,7 +833,7 @@ int main(void)
 n.code(r'''
 for o, v in (('-O0', ''), ('-Os', ''), ('-Os', 'volatile')):
     f = build(src['flag'], opt=o, defs=[f'V={v}'] if v else []); m = Board(f).run(ms=10.5)
-    print(f'{o} {v or "без volatile":<13} спрацювало переривань: {len(m.exceptions)}, main() дочекалася: {m.var("passed") if "passed" in f.symbols else 0} разів' + ('' if "passed" in f.symbols else ' (лічильника passed у прошивці немає взагалі)'))
+    print(f'{o} {v or "без volatile":<13} спрацювало переривань: {len(m.exceptions)}, main() дочекалася: {m.var("passed") if "passed" in f.symbols else 0} {noun(m.var("passed") if "passed" in f.symbols else 0, "раз")}' + ('' if "passed" in f.symbols else ' (лічильника passed у прошивці немає взагалі)'))
 print('\nmain() без volatile, -Os:'); print(fw['flag'].disasm('main'))
 ''')
 n.md(r'''

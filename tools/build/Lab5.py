@@ -324,7 +324,7 @@ int main(void)
             if (t > 50 && m.level != prev) changes++;
             prev = m.level;
         }
-        if (changes) { bad++; printf("поріг %u мВ: рівень змінився %d разів\n", on_mv[k], changes); }
+        if (changes) { bad++; printf("поріг %u мВ: змін рівня: %d\n", on_mv[k], changes); }
     }
     Meter m = {0};
     if (meter_led(&m, 0)) { bad++; printf("без сигналу світлодіод світиться\n"); }

@@ -619,7 +619,7 @@ int main(void)
 ''', 'hal')
 nb.code(r'''
 mcu = Board(fw['pwmin']); mcu.square('PA6', 12.5e3, 0.3, t=0.5e-3); mcu.run(ms=1.5)
-P, W = mcu.var('period'), mcu.var('width'); print(f'CCR1 = {P}, CCR2 = {W} тактів по {1e9/170e6:.2f} нс')
+P, W = mcu.var('period'), mcu.var('width'); print(f'CCR1 = {P}, CCR2 = {W} {noun(W, "такт")} по {1e9/170e6:.2f} нс')
 compare([('Частота = 170 МГц / CCR1', 12.5e3, 170e6/P, 'Гц'), ('D = CCR2 / CCR1', 0.3, W/P, '')])
 ''', hidden=False)
 nb.md(r'''

@@ -180,7 +180,7 @@ static inline void stream_start(volatile uint16_t *in, volatile uint16_t *out, u
 }
 """
 with open(f'{LIB}/acq.h', 'w', encoding='utf-8') as fh: fh.write(acq_h)
-print('acq.h записано:', len(acq_h.splitlines()), 'рядків')
+print('acq.h записано:', len(acq_h.splitlines()), noun(len(acq_h.splitlines()), 'рядок'))
 ''', hidden=False)
 nb.c('alias', r'''
 #include "acq.h"
@@ -323,7 +323,7 @@ ax[1].plot(t, (y - ref)*1e6, color=VIOLET, lw=1); ax[1].set_title('Різниц�
 amp = lambda s, f: 2*abs(np.mean(s*np.exp(-2j*np.pi*f*np.arange(len(s))/16000)))                  # амплітуда складової
 s = slice(32 + 0, 32 + 192)                                                                        # після перехідного процесу, ціле число періодів
 compare([('підсилення на 500 Гц', abs(freqz(h, [1], [500], 16000)[0]), amp(y[s], 500)/amp(x[s], 500), ''), ('підсилення на 3 кГц', abs(freqz(h, [1], [3000], 16000)[0]), amp(y[s], 3000)/amp(x[s], 3000), '')])
-print(f'Найбільша різниця з NumPy: {abs(y - ref).max():.1e} (точність float — близько 6e-8 відносно одиниці)'); print(f"Тривалість: {mcu.var('cyc')/256:.0f} тактів на відлік, {mcu.var('cyc')/256/32:.1f} такту на коефіцієнт")
+print(f'Найбільша різниця з NumPy: {abs(y - ref).max():.1e} (точність float — близько 6e-8 відносно одиниці)'); print(f"Тривалість: {mcu.var('cyc')/256:.0f} {noun(mcu.var('cyc')/256, 'такт')} на відлік, {mcu.var('cyc')/256/32:.1f} такту на коефіцієнт")
 ''')
 nb.md(r'''
 Прошивка й NumPy збігаються до останніх розрядів `float`. Такий прийом — **звірка з еталонною моделлю відлік за відліком** — головний спосіб довести правильність DSP-коду. «Звучить правильно» не доказ: переплутаний на одиницю індекс або обернений порядок коефіцієнтів на слух непомітний.
@@ -436,7 +436,7 @@ print('Коефіцієнти МК:   ', ' '.join(f'{v:.7f}' for v in c)); print
 H2 = lambda f: abs(freqz(b, a, [f], 16000)[0])**2
 s = slice(64, 256); compare([('підсилення на 500 Гц', H2(500), amp(y[s], 500)/amp(x[s], 500), ''), ('підсилення на 3 кГц', H2(3000), amp(y[s], 3000)/amp(x[s], 3000), '')])
 print(f'Найбільша різниця з NumPy: {abs(y - ref).max():.1e}')
-print(f"Дві ланки: {m2.var('cyc')/256:.0f} тактів на відлік; FIR з 32 коефіцієнтів — {mcu.var('cyc')/256:.0f}")
+print(f"Дві ланки: {m2.var('cyc')/256:.0f} {noun(m2.var('cyc')/256, 'такт')} на відлік; FIR з 32 коефіцієнтів — {mcu.var('cyc')/256:.0f}")
 ''')
 nb.md(r'''
 | | FIR | IIR |
@@ -703,7 +703,7 @@ def dial(number, on=.07, off=.05, amp=.45, noise=.05):
     return u
 num = '5550#'; m = Board(fw['dtmf']).analog('PA0', dial(num)).run(ms=len(num)*120 + 20)
 got = bytes(m.var('digits')).split(b'\0')[0].decode(); print(f"Набрано {num}, розпізнано {got} → {'правильно' if got == num else 'ПОМИЛКА'}")
-print(f"Оброблення блока: {m.var('cyc')} тактів = {m.var('cyc')/16e3:.2f} мс із {205/8:.1f} мс; на один тон і відлік — близько {m.var('cyc')/205/8:.0f} тактів (разом із підготовкою блока); завантаження {m.cpu_load():.0%}")
+print(f"Оброблення блока: {m.var('cyc')} {noun(m.var('cyc'), 'такт')} = {m.var('cyc')/16e3:.2f} мс із {205/8:.1f} мс; на один тон і відлік — близько {m.var('cyc')/205/8:.0f} тактів (разом із підготовкою блока); завантаження {m.cpu_load():.0%}")
 m1 = Board(fw['dtmf']).analog('PA0', dial('9', on=.2)).run(ms=80); e = m1.var('eta'); fig, ax = plt.subplots(figsize=(9, 3.2)); ax.bar([str(f) for f in rows_ + cols_], e, color=[GREEN if f in KEY['9'] else GRAY for f in rows_ + cols_]); ax.axhline(.25, color=RED, ls='--', lw=1.2, label='поріг'); ax.legend(); ax.set_ylabel('$\\eta$'); ax.set_xlabel('частота, Гц'); ax.set_title('Клавіша «9»: частки енергії за Герцелем'); plt.tight_layout(); plt.show()
 ''')
 nb.md(r'''
@@ -787,7 +787,7 @@ m = Board(fw['fft']).analog('PA0', lambda t: 1.65 + math.sin(2*math.pi*1500*t) +
 x = (np.array(m.var('raw'), float) - 2048)/2048; X = np.array(m.var('re')) + 1j*np.array(m.var('im')); R = np.fft.fft(x); f = np.arange(129)*16000/256
 fig, ax = plt.subplots(figsize=(10, 3.9)); ax.plot(f/1e3, dB(X[:129]/128), color=BLUE, lw=4, alpha=.35, label='МК'); ax.plot(f/1e3, dB(R[:129]/128), color=RED, lw=1, label='NumPy'); ax.set_ylim(-110, 12); ax.set_xlabel('f, кГц'); ax.set_ylabel('дБ відносно шкали'); ax.legend(loc='upper right', ncol=2); plt.tight_layout(); plt.show()
 compare([('амплітуда 1500 Гц', 1/1.65, abs(X[24])/128, ''), ('амплітуда 2125 Гц', .1/1.65, abs(X[34])/128, '')])
-c = m.var('cyc'); print(f'Найбільша різниця з NumPy: {abs(X - R).max():.1e}; {c} тактів = {c/1024:.0f} на метелик; на 170 МГц це {c/170:.0f} мкс, а блок збирається {256/16:.0f} мс')
+c = m.var('cyc'); print(f'Найбільша різниця з NumPy: {abs(X - R).max():.1e}; {c} {noun(c, "такт")} = {c/1024:.0f} на метелик; на 170 МГц це {c/170:.0f} мкс, а блок збирається {256/16:.0f} мс')
 ''')
 nb.md(r'''
 **Герцель чи ШПФ?** Герцель для $M$ частот коштує приблизно $MN$ операцій MAC, ШПФ — близько $2N\log_2N$. Для кількох частот вигідніший Герцель; він до того ж не потребує пам'яті під увесь блок і працює за довільного $N$ та довільної частоти.
@@ -955,7 +955,7 @@ Hs = abs(freqz([.2065721, .4131442, .2065721], [1, -.3695274, .1958157], [Fm], 1
 a0 = .8/3.3*4096/2048*2048*2/8192                                    # амплітуда несучої → |z|
 compare([('АМ: глибина модуляції m', ma*Hs, out['АМ'][1]/out['АМ'][0], ''), ('АМ: середній рівень на виході', a0/.5*3.3, out['АМ'][0], 'В'),
          ('ЧМ: девіація частоти', dev, out['ЧМ'][1]/3.3*5e3, 'Гц')])
-for n_ in out: print(f'{n_}: друга гармоніка {out[n_][2]/out[n_][1]:.1%} від першої; блок обробляється {out[n_][3].var("cyc")} тактів із доступних {80*400}; завантаження {out[n_][3].cpu_load():.0%}')
+for n_ in out: print(f'{n_}: друга гармоніка {out[n_][2]/out[n_][1]:.1%} від першої; блок обробляється {out[n_][3].var("cyc")} {noun(out[n_][3].var("cyc"), "такт")} із доступних {80*400}; завантаження {out[n_][3].cpu_load():.0%}')
 ''')
 nb.md(r'''
 Девіація на виході трохи менша за задану: смуга ЧМ-сигналу за правилом Карсона становить $2(1500+500) = 4$ кГц, і ФНЧ з $f_{зр} = 2$ кГц ослаблює її крайні складові.
@@ -993,7 +993,7 @@ def show_budget(fcpu=170, fs=48):
     avail = fcpu*1e3/fs; names = list(B_); v = np.array([B_[n]/avail*100 for n in names]); tot = v.sum(); fig, ax = plt.subplots(figsize=(10, 3.6)); left = 0
     for n, p, col in zip(names, v, (BLUE, GREEN, ORANGE, VIOLET, RED)): ax.barh(0, p, left=left, color=col, alpha=.8, label=f'{n}: {p:.1f} %'); left += p
     ax.axvline(70, color='#b45309', ls='--', lw=1.5); ax.axvline(100, color=RED, lw=2); ax.set_xlim(0, max(110, tot*1.05)); ax.set_ylim(-1.3, .9); ax.set_yticks([]); ax.legend(loc='lower center', ncol=3, fontsize=9); ax.set_xlabel('завантаження процесора, %')
-    ax.set_title(f'{avail:.0f} тактів на відлік; усе разом {tot:.0f} % — ' + ('із запасом' if tot < 70 else 'на межі' if tot < 100 else 'НЕ ВСТИГАЄ')); plt.tight_layout(); plt.show()
+    ax.set_title(f'{avail:.0f} {noun(avail, "такт")} на відлік; усе разом {tot:.0f} % — ' + ('із запасом' if tot < 70 else 'на межі' if tot < 100 else 'НЕ ВСТИГАЄ')); plt.tight_layout(); plt.show()
 interact(show_budget, fcpu=widgets.SelectionSlider(options=[16, 48, 80, 170], value=170, description='ядро, МГц', continuous_update=False), fs=widgets.SelectionSlider(options=[8, 16, 48, 96, 192, 400], value=48, description='f_д, кГц', continuous_update=False));
 ''')
 nb.md(r'''

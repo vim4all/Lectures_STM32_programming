@@ -402,7 +402,7 @@ n.code(r'''
 rows = []
 for nm, how, link in (('без виведення', 0, ''), ('готовий рядок', 1, ''), ('printf %d', 2, ''), ('printf %f (без прапорця)', 3, ''), ('printf %f, -u _printf_float', 3, '-u _printf_float')):
     f = build(src['cost'], hal=True, defs=[f'HOW={how}'], link=link); b = Board(f).run(ms=4); txt = b.uart_text().strip(); k = len(b.uart_bytes()); rows.append((nm, f.size()['flash'], b.var('cyc'), txt))
-    want = 10*k/115200*1e6; print(f'{nm:<29}Flash {rows[-1][1]:>6} байтів; {rows[-1][2]/170:>7.0f} мкс' + (f' (за формулою {want:.0f} мкс, {k} символів); у терміналі: {txt!r}' if k else ''))
+    want = 10*k/115200*1e6; print(f'{nm:<29}Flash {rows[-1][1]:>6} {noun(rows[-1][1], "байт")}; {rows[-1][2]/170:>7.0f} мкс' + (f' (за формулою {want:.0f} мкс, {k} {noun(k, "символ")}); у терміналі: {txt!r}' if k else ''))
 fig, ax = plt.subplots(figsize=(9, 2.8)); v = [r[1]/1024 for r in rows]; bars = ax.barh([r[0] for r in rows][::-1], v[::-1], color=[RED, ORANGE, ORANGE, GREEN, GRAY]); ax.bar_label(bars, fmt='%.1f КБ', padding=4, fontsize=10); ax.set_xlim(0, max(v)*1.15); ax.set_xlabel('Flash, КБ'); ax.grid(axis='y', visible=False); plt.show()
 ''')
 n.md(r'''
@@ -486,7 +486,7 @@ n.md(r'''
 Команди, які повторюються щоразу, записують у файл і передають через `-x файл`.
 ''')
 n.md(n.box('practice', 'зупинка ядра — подія для всього пристрою', r'''
-Точка зупину зупиняє **ядро**, але не таймери, ШІМ і зовнішній світ. ШІМ далі працює з останньою шпаруватістю, але регулятор її вже не змінює, тож перетворювач лишається без керування і може згоріти. Радіолінія втратить синхронізацію, а сторожовий таймер скине МК. Тому:
+Точка зупину зупиняє **ядро**, але не таймери, ШІМ і зовнішній світ. ШІМ далі працює з останнім коефіцієнтом заповнення, але регулятор його вже не змінює, тож перетворювач лишається без керування і може згоріти. Радіолінія втратить синхронізацію, а сторожовий таймер скине МК. Тому:
 
 - біти вузла DBGMCU дозволяють зупиняти окремі таймери та сторожовий таймер разом з ядром, у HAL для цього є макроси `__HAL_DBGMCU_FREEZE_TIM1()`, `__HAL_DBGMCU_FREEZE_IWDG()`;
 - силову частину під час покрокового налагодження живлять зниженою напругою з обмеженням струму;
@@ -575,7 +575,7 @@ int main(void)
 ''', 'hal')
 n.code(r'''
 m = Board(fw['itm']).run(ms=4); print('UART:', repr(m.uart_text())); print('ITM: ', repr(m.itm_text()))
-print(f'час процесора: UART {m.var("c_uart")} тактів ({m.var("c_uart")/170:.0f} мкс), ITM {m.var("c_itm")} тактів ({m.var("c_itm")/170:.2f} мкс)')
+print(f'час процесора: UART {m.var("c_uart")} {noun(m.var("c_uart"), "такт")} ({m.var("c_uart")/170:.0f} мкс), ITM {m.var("c_itm")} {noun(m.var("c_itm"), "такт")} ({m.var("c_itm")/170:.2f} мкс)')
 bits = 10*len(m.itm_text()); print(f'саме передавання через SWO зі швидкістю 2 Мбіт/с: ITM додає до кожного байта байт заголовка, тому {2*bits/2e6*1e6:.0f} мкс')
 ''')
 n.md(r'''

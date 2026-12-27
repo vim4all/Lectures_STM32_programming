@@ -231,7 +231,7 @@ tr = [(t, v) for t, v in mcu.trace('PA2') if t > t0]; ax.step([-.1, *[ms(t) for 
 ax.set_yticks([.4, 1.6], ['PA2 (TX), виміряно', 'PA3 (RX), розрахунок']); ax.set_xlim(-.1, 3.2); ax.set_xlabel('Час, мс'); ax.set_title('Команда «Get all» і відповідь'); plt.tight_layout(); plt.show()
 last = mcu.uart_tx['USART2'][-1][0] + 10/115200               # журнал зберігає початок кадру
 gaps = np.diff(falls); bit = min(g for g in gaps if g > 1e-6)/2
-for name, f, x in (('тривалість біта, мкс', 1e6/115200, bit*1e6), (f'відповідь, {len(reply)} байтів, мс', 10*len(reply)/115200*1e3, (last - falls[0])*1e3)):
+for name, f, x in (('тривалість біта, мкс', 1e6/115200, bit*1e6), (f'відповідь, {len(reply)} {noun(len(reply), "байт")}, мс', 10*len(reply)/115200*1e3, (last - falls[0])*1e3)):
     print(f'{name:<34}розрахунок {f:7.3f}   виміряно {x:7.3f}   відхилення {(x/f - 1)*100:+.2f} %')
 print(f'від кінця команди до початку відповіді: {(falls[0] - t_end)*1e6:.0f} мкс')
 ''', hidden=False)
@@ -334,7 +334,7 @@ def protocol(new, good, bad):
     items.append(('кінець рядка \\r, \\n або \\r\\n; порожній рядок без відповіді', not e and fine(a) and fine(b)))
     n = len(m.uart_bytes()); m.uart_send('A'*2000 + '\r'); m.run(ms=220); e = lines_since(m, n); r = ask(m, good); items.append((f'рядок із 2000 символів: одна відповідь ERROR (отримано {len(e)}), далі прилад працює', fail(e) and fine(r)))
     ram = max((len(x) for x in re.findall(b'A+', bytes(m.uc.mem_read(0x20000000, 32*1024)))), default=0); big = max((x[1] for k, x in m.fw.symbols.items() if m.fw.kind[k] == 'OBJECT' and x[0] >= 0x20000000), default=0)
-    items.append(('довгий рядок не вийшов за межі буфера' + (f': у пам\'яті {ram} символів підряд, а найбільший масив має {big} байтів' if ram > big + 4 else ''), ram <= big + 4))
+    items.append(('довгий рядок не вийшов за межі буфера' + (f': у пам\'яті {ram} {noun(ram, "символ")} підряд, а найбільший масив має {big} {noun(big, "байт")}' if ram > big + 4 else ''), ram <= big + 4))
     n = len(m.uart_bytes()); m.uart_send((good + '\r')*4); m.run(ms=120); r = lines_since(m, n)
     items.append((f'чотири команди без пауз: відповідей {len(r)}', len(r) == 4 and all(fine([x]) for x in r)))
     return m, items
@@ -386,7 +386,7 @@ def check_4(new):
     for f, k in ((110, 1), (1200, 2), (5000, 3), (9900, 4)): m = new(); m.square('PA0', f, .3); m.run(ms=300); r = ask(m, 'Get Freq 0'); res.append((f, r, k, sum(leds(m))))
     items.append(('Get Freq 0: ' + ', '.join(f'{f} Гц → {" ".join(r)}' for f, r, *_ in res), all(fine(r) and len(nums(r)) == 1 and abs(nums(r)[0]/f - 1) < .01 for f, r, *_ in res))); items.append(('світлодіоди показують діапазон, як у роботі 2', all(a == b for *_, a, b in res)))
     m = new(); m.square('PA0', 2000, .5, t_end=2.4); m.square('PA0', 4000, .5, t=2.4, t_end=5); m.run(ms=300); a = ask(m, 'Get Freq 1'); q = stream(m, 3.3); v = [nums([s]) for _, s in q]; w = ask(m, 'Get Freq 11'); items.append((f'Get Freq 1: перше значення одразу, далі щосекунди ({len(q)} за 3,3 с)', fine(a) and near(nums(a), [2000], 20) and len(q) == 3 and periodic(q, 1)))
-    items.append((f'передаються свіжі значення ({", ".join(s for _, s in q)})', len(v) == 3 and near(v[0], [2000], 20) and near(v[-1], [4000], 40))); s = ask(m, 'Stop'); q = stream(m, 2.5); items.append((f'Stop припиняє передавання (потім ще {len(q)} рядків)', bool(s) and 'OK' in s and not q)); z = ask(m, 'Get Freq 0'); items.append((f'сигнал зник: {z}, а не останнє виміряне значення', fine(z) and nums(z) == [0])); return m, ['PA0'] + L4, items
+    items.append((f'передаються свіжі значення ({", ".join(s for _, s in q)})', len(v) == 3 and near(v[0], [2000], 20) and near(v[-1], [4000], 40))); s = ask(m, 'Stop'); q = stream(m, 2.5); items.append((f'Stop припиняє передавання (потім ще {len(q)} {noun(len(q), "рядок")})', bool(s) and 'OK' in s and not q)); z = ask(m, 'Get Freq 0'); items.append((f'сигнал зник: {z}, а не останнє виміряне значення', fine(z) and nums(z) == [0])); return m, ['PA0'] + L4, items
 
 def check_5(new):
     p, items = protocol(new, 'Get 1', ['Set 3 10', 'Set 1 181', 'Set 1 -5', 'Set 1 4x', 'Set 1', 'Sync 11', 'Sync 13', 'Sync', 'Sync 12 1', 'Get 3', 'Get 1 2'])
@@ -427,7 +427,7 @@ def check_7(new):
     items.append(('Get Dist: ' + ', '.join(f'{d} см → {" ".join(r)}' for d, r, *_ in res), all(fine(r) and near(nums(r), [d], 1) for d, r, *_ in res))); items.append(('світлодіоди показують відстань, як у роботі 2', all(a == b for *_, a, b in res)))
     m = board(lambda t: 40 if t < 2.2 else 70); m.run(ms=600); a = ask(m, 'Get Dist 0'); q = stream(m, 1.7); items.append((f'Get Dist 0: перше значення одразу, далі кожні 0,5 с ({len(q)} за 1,7 с)', fine(a) and len(q) == 3 and periodic(q, .5)))
     a = ask(m, 'Get Dist 1'); q = stream(m, 3.3); ask(m, 'Get Dist 6'); items.append((f'Get Dist 1: щосекунди, свіжі значення ({", ".join(s for _, s in q)})', len(q) == 3 and periodic(q, 1) and near(nums([q[-1][1]]), [70], 1)))
-    s = ask(m, 'Stop'); q = stream(m, 1.8); items.append((f'Stop припиняє передавання (потім ще {len(q)} рядків)', 'OK' in s and not q)); bad = m.st['bad']
+    s = ask(m, 'Stop'); q = stream(m, 1.8); items.append((f'Stop припиняє передавання (потім ще {len(q)} {noun(len(q), "рядок")})', 'OK' in s and not q)); bad = m.st['bad']
     m2 = board(lambda t: None); m2.run(ms=600); r = ask(m2, 'Get Dist 5', 150); items.append((f'датчик не відповідає: {r}', fail(r))); items.append(('імпульс TRIG не коротший за 10 мкс', bad == 0)); return m, ['PB5', 'PA0'] + L4, items
 
 def check(variant=None, name='my'):
