@@ -9,6 +9,7 @@
 [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/vim4all/Lectures_STM32_programming/HEAD)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/vim4all/Lectures_STM32_programming)
 [![PDF](https://img.shields.io/badge/PDF-завантажити-B31B1B?logo=adobeacrobatreader&logoColor=white)](https://github.com/vim4all/Lectures_STM32_programming/releases/latest)
+[![Відеолекції](https://img.shields.io/badge/Відеолекції-15-FF0000?logo=youtube&logoColor=white)](https://vim4all.github.io/video/stm32/)
 [![Check notebooks](https://github.com/vim4all/Lectures_STM32_programming/actions/workflows/notebooks.yml/badge.svg)](https://github.com/vim4all/Lectures_STM32_programming/actions/workflows/notebooks.yml)
 ![STM32G431](https://img.shields.io/badge/STM32-G431RB-03234B?logo=stmicroelectronics&logoColor=white)
 ![C](https://img.shields.io/badge/C-GCC_Arm-A8B9CC?logo=c&logoColor=white)
@@ -25,6 +26,8 @@
 > **Topics:** Cortex-M4 architecture, C for microcontrollers, compilation, linking and startup, project setup and debugging, clocks and GPIO, interrupts, timers, UART, SPI, I²C, ADC, DAC, DMA, signal processing, firmware architecture, and AI-assisted firmware development.
 >
 > **Inside:** the C code in the notebooks is compiled by the real `arm-none-eabi-gcc` and runs in an emulator of the STM32G431, so you can see pin waveforms, registers and timing without a board. The same code builds for a NUCLEO-G431RB. Free to reuse under [CC BY 4.0](LICENSE) (the firmware folder has its own licences).
+>
+> **Video:** [15 video lectures](https://vim4all.github.io/video/stm32/) in Ukrainian, with chapters.
 
 **Викладач:** Пахалюк Богдан Петрович, доктор філософії
 
@@ -36,6 +39,7 @@
 
 Кожна лекція — окремий Jupyter-зошит, який можна відкрити й виконати незалежно від інших.
 
+- 🎬 **[Відеолекції](https://vim4all.github.io/video/stm32/)**: 15 відео з розділами, посилання є і в таблиці змісту нижче
 - 📖 **Теорія** з поясненням, чому апаратура влаштована саме так, і розв'язаними прикладами
 - ⚙️ **Справжні прошивки просто в зошиті**: код на C компілює GCC для Arm, а виконує емулятор STM32G431RB. Результат видно як осцилограму виводів, вміст регістрів, текст у терміналі чи кількість тактів
 - 🔬 **Інтерактивні моделі**: змінюйте параметри повзунками й одразу бачте результат
