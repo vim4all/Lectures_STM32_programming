@@ -309,7 +309,7 @@ static const uint8_t next[N_STATE][N_EVENT] = {
     [ST_LOCK]   = { ST_LOCK,    ST_TO_RX,   ST_LOCK  },
     [ST_TO_RX]  = { ST_TO_TX,   ST_TO_RX,   ST_RX    },
 };
-static const struct { bool relay, pa; uint16_t limit; } out[N_STATE] = {     /* виходи й граничний час, мс (0 — без межі) */
+static const struct { bool relay, pa; uint32_t limit; } out[N_STATE] = {     /* виходи й граничний час, мс (0 — без межі) */
     [ST_RX]    = { 0, 0, 0 },
     [ST_TO_TX] = { 1, 0, 20 },
     [ST_TX]    = { 1, 1, TOT_MS },
@@ -325,7 +325,7 @@ void trx_event(Trx *t, Event e, uint32_t now)
 
 void trx_poll(Trx *t, uint32_t now)
 {
-    uint16_t limit = out[t->state].limit;
+    uint32_t limit = out[t->state].limit;
     if (limit && now - t->since >= limit) trx_event(t, EV_TIMEOUT, now);
 }
 
