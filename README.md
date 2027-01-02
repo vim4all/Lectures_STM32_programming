@@ -4,8 +4,6 @@
 
 **Програмування STM32 мовою C: інтерактивний конспект лекцій і лабораторні роботи українською мовою**
 
-Національний університет «Чернігівська політехніка»
-
 [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/vim4all/Lectures_STM32_programming/HEAD)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/vim4all/Lectures_STM32_programming)
 [![PDF](https://img.shields.io/badge/PDF-завантажити-B31B1B?logo=adobeacrobatreader&logoColor=white)](https://github.com/vim4all/Lectures_STM32_programming/releases/latest)
@@ -21,7 +19,7 @@
 ---
 
 > [!NOTE]
-> **🇬🇧 In English: Hardware and Software Design for Radio Systems (STM32 programming in C).** 15 interactive lectures and 5 lab works in Jupyter notebooks, taught in Ukrainian at Chernihiv Polytechnic National University by Bohdan Pakhaliuk, PhD.
+> **🇬🇧 In English: Hardware and Software Design for Radio Systems (STM32 programming in C).** 15 interactive lectures and 5 lab works in Jupyter notebooks, taught in Ukrainian by Bohdan Pakhaliuk, PhD.
 >
 > **Topics:** Cortex-M4 architecture, C for microcontrollers, compilation, linking and startup, project setup and debugging, clocks and GPIO, interrupts, timers, UART, SPI, I²C, ADC, DAC, DMA, signal processing, firmware architecture, and AI-assisted firmware development.
 >
@@ -232,7 +230,7 @@ tools/                           генерація зошитів, переві
 
 ## 📝 Як цитувати
 
-> Пахалюк Б. П. Проєктування програмно-апаратних засобів радіотехнічних систем : інтерактивний конспект лекцій і лабораторні роботи. Чернігів : НУ «Чернігівська політехніка», 2026.
+> Пахалюк Б. П. Проєктування програмно-апаратних засобів радіотехнічних систем : інтерактивний конспект лекцій і лабораторні роботи. 2026.
 
 Файл [`CITATION.cff`](CITATION.cff) містить ті самі дані для GitHub.
 
@@ -244,6 +242,6 @@ tools/                           генерація зошитів, переві
 
 <div align="center">
 
-*Конспект підготовлено: [Пахалюк Богдан Петрович](https://vim4all.github.io), НУ «Чернігівська політехніка»*
+*Конспект підготовлено: [Пахалюк Богдан Петрович](https://vim4all.github.io)*
 
 </div>

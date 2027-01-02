@@ -7,7 +7,6 @@ authors:
   - family-names: Pakhaliuk
     given-names: Bohdan
     orcid: "https://orcid.org/0000-0002-2303-5084"
-    affiliation: "Chernihiv Polytechnic National University"
 license: CC-BY-4.0
 repository-code: "https://github.com/vim4all/Lectures_STM32_programming"
 keywords:
